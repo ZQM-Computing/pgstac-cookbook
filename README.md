@@ -138,6 +138,4 @@ A contributing guide lands with the first pattern pass. Report security issues t
 
 ## License
 
-### License
-
 MIT — see [LICENSE](LICENSE). Third-party software and datasets retain their own terms.
