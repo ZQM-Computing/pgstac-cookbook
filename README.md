@@ -1,4 +1,4 @@
-# pgSTAC Cookbook
+# pgSTAC Cookbook — install and validate a PostGIS-backed STAC catalog
 
 <!-- ZQM-START -->
 <!-- markdownlint-disable MD033 -->
@@ -11,9 +11,11 @@
 
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
+## Purpose and scope
+
 A **pgSTAC cookbook** for running a STAC catalog inside PostGIS and serving it with stac-fastapi. Patterns are drawn from the ZQM fleet's running pgSTAC 0.10.0 installs (migration-SQL install, 26 tables and 186 functions) and stac-fastapi.pgstac 7.1.0 APIs (verified `/collections` and `/openapi.json` on Node-1 and Node-3) (as of Oct 2026; verify against the current fleet). It is intended for geospatial data engineers who catalog imagery and need a queryable API over it; validate each pattern against your own data, software versions, and operating environment before adopting it.
 
-## Repository role and status
+## Status
 
 **Status:** Active, public — first executable install pattern implemented. CI targets pgSTAC 0.10.0 using the published pypgstac migration extra and verifies core schema objects; the live integration result is established by the workflow run, not by documentation alone.
 
