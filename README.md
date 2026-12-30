@@ -28,6 +28,10 @@ Geospatial data engineers and platform builders who run a STAC API against their
 
 **Standing:** This repository is maintained independently. Automated checks cover only the paths and environments configured in its workflows; they do not establish production readiness or operational certification.
 
+## Installation
+
+See [docs/installation.md](docs/installation.md) for software setup, platform prerequisites, and verification boundaries.
+
 ## Prerequisites
 
 - Postgres with PostGIS (see [postgis-cookbook](https://github.com/ZQM-Computing/postgis-cookbook))
