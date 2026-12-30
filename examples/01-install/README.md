@@ -8,7 +8,8 @@ This example applies a pinned pgSTAC migration target to a PostgreSQL database a
 - PostGIS 3 or newer and support for required extensions (the migration installs what it can; the database host must provide the extension packages)
 - Python 3.11+ and `pypgstac[migrations]==0.10.0`
 - PostgreSQL client tools (`psql`)
-- A database URL and a database role with privileges required to install extensions, roles, and pgSTAC objects on a fresh database
+- `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` connection variables; a role with privileges required to install extensions, roles, and pgSTAC objects
+- Explicit `PGSTAC_CONFIRM_TARGET` matching `PGHOST:PGPORT/PGDATABASE`; the script refuses to migrate without it
 
 For a local disposable test database, use the CI workflow's PostGIS service or an isolated container. Do not point this example at production until backup/restore and privilege boundaries have been reviewed.
 
@@ -30,13 +31,14 @@ On Windows, activate the virtual environment with `.venv\\Scripts\\Activate.ps1`
 Set the connection URL for the verification query and the standard PostgreSQL environment variables used by the legacy `pypgstac migrate` command. Use shell quoting and a secret manager where appropriate; avoid putting credentials into committed files or shell history.
 
 ```bash
-export DATABASE_URL='postgresql://postgres:local-only-password@localhost:5432/postgres'
-export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGDATABASE=postgres PGPASSWORD='local-only-password'
+export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGDATABASE=pgstac_disposable PGPASSWORD='local-only-password'
+# Explicitly confirm the disposable target before any migration.
+export PGSTAC_CONFIRM_TARGET="${PGHOST}:${PGPORT}/${PGDATABASE}"
 export PGSTAC_VERSION=0.10.0
 bash examples/01-install/install-and-verify.sh
 ```
 
-The migration command applies the requested version using `pypgstac`. The follow-up SQL check fails if the `pgstac` schema, `collections`, `items`, or database functions are missing. It reports structural presence only.
+Both `pypgstac` and `psql` use the same standard `PG*` connection environment, eliminating the prior split-target risk between `DATABASE_URL` and `PGHOST`/`PGDATABASE`. The script requires explicit `PGSTAC_CONFIRM_TARGET` matching `PGHOST:PGPORT/PGDATABASE` and refuses a mismatch before migration. This is an operator confirmation guard, not automatic proof that a database is disposable. The SQL check verifies schema, core tables, and function presence only.
 
 ## What this does not prove
 
