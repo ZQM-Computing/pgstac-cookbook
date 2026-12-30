@@ -2,7 +2,9 @@
 
 ## Required components
 
-- PostgreSQL with PostGIS, provisioned separately.
+- PostgreSQL 13+ with PostGIS 3+, `btree_gist`, and `unaccent`, provisioned separately.
+
+PostgreSQL must be version 13 or newer. Install PostGIS 3 or newer, `btree_gist`, and `unaccent` on the database server before migration. PgSTAC requires PostGIS functions to be available in the `public` schema; a PostGIS extension installed into a separate schema is not supported. The migration role needs privileges to create/use the required extensions and pgSTAC roles/schema objects.
 - pgSTAC 0.10.0, installed via the pinned migration package/SQL path (not a PostgreSQL `.control` extension).
 - Python 3.11+.
 - `pypgstac[migrations]==0.10.0`.
