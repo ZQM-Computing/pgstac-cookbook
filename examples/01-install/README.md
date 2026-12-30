@@ -5,7 +5,9 @@ This example applies a pinned pgSTAC migration target to a PostgreSQL database a
 ## Requirements
 
 - PostgreSQL 13 or newer
-- PostGIS 3 or newer and support for required extensions (the migration installs what it can; the database host must provide the extension packages)
+- PostGIS 3 or newer, `btree_gist`, and `unaccent`; the database host must provide the extension packages
+
+PostgreSQL must be version 13 or newer. Install PostGIS 3 or newer, `btree_gist`, and `unaccent` on the database server before migration. PgSTAC requires PostGIS functions to be available in the `public` schema; a PostGIS extension installed into a separate schema is not supported. The migration role needs privileges to create/use the required extensions and pgSTAC roles/schema objects.
 - Python 3.11+ and `pypgstac[migrations]==0.10.0`
 - PostgreSQL client tools (`psql`)
 - `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, and `PGPASSWORD` connection variables; a role with privileges required to install extensions, roles, and pgSTAC objects
