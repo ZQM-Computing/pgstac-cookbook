@@ -49,13 +49,14 @@ python -m venv .venv
 . .venv/bin/activate
 python -m pip install --upgrade pip
 python -m pip install 'pypgstac[migrations]==0.10.0' 'psycopg[binary]==3.2.9' 'psycopg-pool==3.2.6'
-export DATABASE_URL='postgresql://postgres:local-only-password@localhost:5432/postgres'
-export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGDATABASE=postgres PGPASSWORD='local-only-password'
+export PGHOST=localhost PGPORT=5432 PGUSER=postgres PGDATABASE=pgstac_disposable PGPASSWORD='local-only-password'
+# Explicitly confirm the disposable target before any migration.
+export PGSTAC_CONFIRM_TARGET="${PGHOST}:${PGPORT}/${PGDATABASE}"
 export PGSTAC_VERSION=0.10.0
 bash examples/01-install/install-and-verify.sh
 ```
 
-Expected result: the script applies the pinned pgSTAC migration and verifies the `pgstac` schema, core `collections` / `items` tables, and expected functions. This confirms structural presence only; it does not create an HTTP API or prove ingest/search correctness. Replace the local-only example credentials with a secret-managed disposable test account. Cleanup by dropping only the disposable database after confirming its identity; do not point this example at production without backup/restore and privilege review.
+Expected result: the script applies the pinned pgSTAC migration and verifies the `pgstac` schema, core `collections` / `items` tables, and expected functions. This confirms structural presence only; it does not create an HTTP API or prove ingest/search correctness. Both migration and verification use the same standard `PG*` connection variables; the script requires explicit target confirmation before migration. This is an operator guard, not proof of disposability. Use a dedicated disposable database and secret-managed credentials. Cleanup by dropping only the disposable database after confirming its identity; do not point this example at production without backup/restore and privilege review.
 
 ## Examples / Patterns
 
