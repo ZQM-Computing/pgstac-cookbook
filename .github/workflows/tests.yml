@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   install-and-verify:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     services:
@@ -20,7 +21,7 @@ jobs:
           POSTGRES_PASSWORD: test-only-password
           POSTGRES_DB: pgstac_test
         ports:
-          - 5432:5432
+          - 5432
         options: >-
           --health-cmd "pg_isready -U postgres -d pgstac_test"
           --health-interval 10s
@@ -49,5 +50,23 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate shell syntax
         run: bash -n examples/01-install/install-and-verify.sh
+      - name: Install psql for post-migration verification
+        run: |
+          privilege=()
+          if [ "$(id -u)" -ne 0 ]; then
+            if ! command -v sudo >/dev/null 2>&1; then
+              echo "Package setup requires root or passwordless sudo." >&2
+              exit 1
+            fi
+            privilege=(sudo -n)
+          fi
+          "${privilege[@]}" apt-get update
+          "${privilege[@]}" apt-get install --yes postgresql-client
       - name: Install pgSTAC and verify schema
-        run: bash examples/01-install/install-and-verify.sh
+        env:
+          PGPORT: "${{ job.services.postgres.ports['5432'] }}"
+        run: |
+          export PGSTAC_CONFIRM_TARGET="127.0.0.1:${PGPORT}/pgstac_test"
+          DATABASE_URL="$(printf '%s' "$DATABASE_URL" | sed -E "s#@[^/]+/#@127.0.0.1:${PGPORT}/#")"
+          export DATABASE_URL
+          bash examples/01-install/install-and-verify.sh
