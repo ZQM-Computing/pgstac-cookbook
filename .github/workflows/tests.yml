@@ -28,14 +28,13 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      DATABASE_URL: "postgresql://postgres:test-only-password@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/pgstac_test"
+      DATABASE_URL: postgresql://postgres:test-only-password@localhost:5432/pgstac_test
       PGHOST: 127.0.0.1
-      PGPORT: "${{ job.services.postgres.ports['5432'] }}"
+      PGPORT: "5432"
       PGUSER: postgres
       PGPASSWORD: test-only-password
       PGDATABASE: pgstac_test
       PGSTAC_VERSION: "0.10.0"
-      PGSTAC_CONFIRM_TARGET: "127.0.0.1:${{ job.services.postgres.ports['5432'] }}/pgstac_test"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -64,4 +63,10 @@ jobs:
           "${privilege[@]}" apt-get update
           "${privilege[@]}" apt-get install --yes postgresql-client
       - name: Install pgSTAC and verify schema
-        run: bash examples/01-install/install-and-verify.sh
+        env:
+          PGPORT: "${{ job.services.postgres.ports['5432'] }}"
+        run: |
+          export PGSTAC_CONFIRM_TARGET="127.0.0.1:${PGPORT}/pgstac_test"
+          DATABASE_URL="$(printf '%s' "$DATABASE_URL" | sed -E "s#@[^/]+/#@127.0.0.1:${PGPORT}/#")"
+          export DATABASE_URL
+          bash examples/01-install/install-and-verify.sh
